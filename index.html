@@ -124,6 +124,47 @@ body.in .hero{display:none}
 @keyframes ldspin{to{transform:rotate(360deg)}}
 @keyframes ldpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.ld-logo,.ld-spin{animation:none}}
+/* ===== Admin dashboard (new design) ===== */
+.ad-wrap{display:grid;gap:14px;margin:6px 0 14px}
+.ad-hero{border-radius:20px;padding:24px 22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;overflow:hidden;background:linear-gradient(120deg,#070d24,#101c4d 60%,#2a1b86)}
+.ad-hero h3{margin:0;font-size:28px;line-height:1.08;font-weight:900}
+.ad-hero h3 span{display:block;color:#5b9bff}
+.ad-hero p{margin:10px 0 14px;opacity:.9;max-width:380px}
+.ad-hero button{background:#1f6bff;color:#fff;border-radius:99px;padding:11px 18px}
+.ad-hero .art{flex:none}
+.ad-hero .art svg{width:150px;height:auto;display:block}
+.ad-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ad-pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+.ad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ad-k{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.ad-ki{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.ad-kn{font-size:24px;font-weight:800;line-height:1.15}
+.ad-ks{font-size:13px;font-weight:700}
+.ad-two{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+@media (max-width:760px){.ad-two{grid-template-columns:1fr}.ad-hero .art{display:none}}
+.ad-p{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
+.ad-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ad-ph b{font-size:17px}
+.ad-link{color:#1f6bff;font-weight:700;font-size:14px;cursor:pointer;background:none;padding:0;border-radius:0}
+.ad-chart{width:100%;height:auto;display:block}
+.ad-ord{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.ad-ord:last-child{border-bottom:0}
+.ad-oi{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--ac),#1f6bff);flex:none}
+.ad-om{flex:1;min-width:0}
+.ad-om b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;background:#dff6e8;color:#0a8f48}
+.ad-st.pr{background:#e1ecff;color:#1f6bff}
+.ad-am{text-align:right;min-width:70px;font-weight:700;font-size:14px}
+.ad-qa{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ad-qa button{color:#fff;border-radius:12px;padding:16px 6px;text-align:center;font-weight:700;font-size:14px}
+.ad-qa button span{display:block;font-size:22px;margin-bottom:4px}
+.ad-sr{display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:600}
+.ad-sr i{width:12px;height:12px;border-radius:50%;background:#16b364;flex:none}
+.ad-sr i.w{background:#f59e0b}
+.ad-sr .ad-st{margin-left:auto}
+.ad-grow{border-radius:16px;padding:20px;color:#fff;background:linear-gradient(135deg,#0d1442,#2a1b86);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ad-grow h3{margin:0;font-size:20px}.ad-grow p{margin:6px 0 12px;opacity:.9;font-size:14px}
+.ad-grow button{background:#7a3cff;color:#fff;border-radius:99px;padding:10px 16px}
 </style></head><body>
 <header>
  <div class="logo">🛒 DeeBlaq’s Market</div>
@@ -244,6 +285,7 @@ body.in .hero{display:none}
   <div class="panel" id="walbox"></div><button class="s" onclick="show('shop')">← Back</button></section>
 
  <section id="v-admin" class="hid"><h2>Admin Dashboard</h2>
+  <div id="dashx"></div>
   <div id="statbox"></div>
   <div class="two">
    <div class="panel"><b id="pt">Add product</b>
@@ -435,6 +477,58 @@ function statsHtml(){
  </div>
  <h3 style="margin:16px 0 6px">Last 14 days</h3>
  <p class="mu" style="margin:0 0 6px">Date · amount spent · 👤 new users · 🛒 orders</p>${rows}</div>`}
+/* ===== Admin dashboard (new design, uses your live data) ===== */
+function adGo(id){const e=$(id);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});if(/^(pn|apq|cq)$/.test(id))setTimeout(()=>e.focus({preventScroll:true}),400)}}
+function adAgo(t){const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));if(isNaN(m))return '';if(m<1)return 'just now';if(m<60)return m+' min'+(m===1?'':'s')+' ago';const h=Math.round(m/60);if(h<24)return h+' hr'+(h===1?'':'s')+' ago';return Math.round(h/24)+' day'+(Math.round(h/24)===1?'':'s')+' ago'}
+function adShort(v){return v>=1000?(Math.round(v/100)/10)+'k':String(v)}
+function adChart(days){
+ if(!days.length)return '<p class="mu">No sales data yet.</p>';
+ const vals=days.map(d=>Number(d.spent)||0),L=46,R=690,T=26,B=200,W=700,H=232;
+ const mx=Math.max(1,...vals);let step=Math.ceil(mx/4/500)*500;if(step<500)step=500;const top=step*4;
+ const x=i=>L+i*((R-L)/Math.max(1,vals.length-1)),y=v=>B-(v/top)*(B-T);
+ let o='';
+ for(let g=0;g<=4;g++){const v=g*step;o+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".6">${adShort(v)}</text>`}
+ days.forEach((d,i)=>{if(i%2===0||i===days.length-1){let l='';try{l=new Date(d.date+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'})}catch(e){l=d.date}o+=`<text x="${x(i)}" y="${B+22}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".6">${esc(l)}</text>`}});
+ const line=vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+ o+=`<defs><linearGradient id="adg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6bff" stop-opacity=".28"/><stop offset="1" stop-color="#1f6bff" stop-opacity="0"/></linearGradient></defs><path d="${line} L${x(vals.length-1).toFixed(1)} ${B} L${L} ${B}Z" fill="url(#adg)"/><path d="${line}" fill="none" stroke="#1f6bff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+ vals.forEach((v,i)=>{o+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5" fill="#1f6bff" stroke="var(--card)" stroke-width="2"/>`});
+ const pk=vals.indexOf(Math.max(...vals));
+ if(vals[pk]>0){const px=Math.min(Math.max(x(pk),L+50),R-50),py=y(vals[pk]);o+=`<rect x="${px-48}" y="${Math.max(2,py-46)}" width="96" height="34" rx="8" fill="var(--card)" stroke="#1f6bff" stroke-opacity=".4"/><text x="${px}" y="${Math.max(2,py-46)+15}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${N(vals[pk])}</text><text x="${px}" y="${Math.max(2,py-46)+28}" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".6">Peak day</text>`}
+ return `<svg class="ad-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales over the last days" style="color:var(--tx)">${o}</svg>`}
+function adminDashHtml(){
+ const s=S.stats,p=prof()||{};
+ const days=s?(s.daily||[]).slice().reverse():[];
+ const todayD=s&&s.daily&&s.daily[0]?s.daily[0]:{orders:0};
+ const kpi=(ic,bg,l,v,sub,col)=>`<div class="ad-k"><div class="ad-ki" style="background:${bg}">${ic}</div><div><div class="mu">${l}</div><div class="ad-kn">${v}</div><div class="ad-ks" style="color:${col}">${sub}</div></div></div>`;
+ const pendDep=(S.adep||[]).filter(d=>d.status==='pending').length,toDeliver=(S.aord||[]).filter(o=>o.status!=='delivered').length;
+ const orders=(S.aord||[]).slice(0,4).map(o=>{const it=(o.items||[]);const nm=it.map(i=>i.name+' ×'+i.qty).join(', ')||'Order';const pr=o.profiles||{};const wn=((pr.first_name||'')+' '+(pr.last_name||'')).trim()||pr.email||'Customer';const dn=o.status==='delivered';return `<div class="ad-ord"><div class="ad-oi">${esc((it[0]&&it[0].name||'O').charAt(0).toUpperCase())}</div><div class="ad-om"><b>${esc(nm)}</b><span class="mu">${esc(wn)}</span></div><span class="ad-st ${dn?'':'pr'}">${dn?'Completed':'Processing'}</span><div class="ad-am">${N(o.total)}<br><span class="mu" style="font-weight:400">${esc(adAgo(o.created_at))}</span></div></div>`}).join('')||'<p class="mu">No orders waiting. Tap “Show all” in Orders below to see every order.</p>';
+ const ok=!!s;
+ const sr=(l,t,good)=>`<div class="ad-sr"><i class="${good?'':'w'}"></i>${l}<span class="ad-st ${good?'':'pr'}">${t}</span></div>`;
+ return `<div class="ad-wrap">
+ <div class="ad-hero"><div><h3>DeeBlaq’s Market <span>Admin Overview</span></h3><p>Welcome back${p.first_name?', '+esc(p.first_name):''} 👋 Manage your marketplace, track performance and grow your business.</p><button onclick="adGo('statbox')">View Reports →</button>
+  <div class="ad-pills"><span class="ad-pill">💳 ${pendDep} pending deposit${pendDep===1?'':'s'}</span><span class="ad-pill">📦 ${toDeliver} to deliver</span></div></div>
+  <div class="art"><svg viewBox="0 0 160 110"><defs><linearGradient id="adh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5cff"/><stop offset="1" stop-color="#2f80ff"/></linearGradient></defs><rect x="6" y="80" width="20" height="26" fill="url(#adh)"/><rect x="36" y="66" width="20" height="40" fill="url(#adh)"/><rect x="66" y="50" width="20" height="56" fill="url(#adh)"/><rect x="96" y="34" width="20" height="72" fill="url(#adh)"/><rect x="126" y="16" width="20" height="90" fill="url(#adh)"/><path d="M4 66 L58 38 L84 24 L140 4" stroke="#2f80ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M130 3 L148 2 L141 18Z" fill="#2f80ff"/></svg></div></div>
+ <div class="ad-kpis">
+  ${kpi('🛍️','#e1ecff','Total Orders',ok?s.spending.orders_total:'—',ok?'↑ '+(todayD.orders||0)+' today':'Loading…','#1f6bff')}
+  ${kpi('👥','#dff6e8','Total Customers',ok?s.users.total:'—',ok?'↑ '+s.users.today+' joined today':'Loading…','#16b364')}
+  ${kpi('👛','#ece3ff','Total Revenue',ok?N(s.spending.total):'—',ok?'↑ '+N(s.spending.today)+' today':'Loading…','#7a3cff')}
+  ${kpi('📦','#fff0dc','Total Products',(S.AP||[]).length?((S.AP||[]).length+(S.apMore?'+':'')):'—',ok?'💰 '+N(s.funds.today)+' funds today':'Live catalog','#ff9a1f')}
+ </div>
+ <div class="ad-two">
+  <div class="ad-p"><div class="ad-ph"><b>📊 Sales Overview</b><span class="mu">Last 14 days</span></div>${ok?adChart(days):'<p class="mu">'+esc(S.statsErr||'Loading…')+'</p>'}</div>
+  <div class="ad-p"><div class="ad-ph"><b>🛒 Recent Orders</b><button class="ad-link" onclick="adGo('olist')">View All →</button></div>${orders}</div>
+ </div>
+ <div class="ad-two" style="grid-template-columns:1.2fr 1fr">
+  <div class="ad-p"><div class="ad-ph"><b>⚡ Quick Actions</b></div><div class="ad-qa">
+   <button style="background:#1f6bff" onclick="adGo('pn')"><span>＋</span>Add Product</button>
+   <button style="background:#16b364" onclick="adGo('cq')"><span>👥</span>Manage Customers</button>
+   <button style="background:#7a3cff" onclick="adGo('statbox')"><span>📊</span>View Reports</button>
+   <button style="background:#ff9a1f" onclick="nav('support')"><span>🎧</span>Support</button></div></div>
+  <div class="ad-p"><div class="ad-ph"><b>🛡️ Platform Status</b></div>
+   ${sr('Website Online','Active',true)}${sr('API','Healthy',ok)}${sr('Database','Connected',ok)}${sr('Online payments',S.online?'Online':'Manual',!!S.online)}</div>
+ </div>
+ <div class="ad-grow"><div><h3>🚀 Keep Growing!</h3><p>More customers. More sales. A bigger community.</p><button onclick="adGo('pn')">Add a product →</button></div></div>
+ </div>`}
 async function refresh(){await Promise.all([loadPublic(),loadPrivate(),loadMe()])}
 function render(){
  const rk=S.R.map(r=>r.id).join(',');$('revs').classList.toggle('hid',!S.R.length);
@@ -459,6 +553,7 @@ function render(){
 }
 function renderAdmin(){
  if(!$('v-admin').classList.contains('hid')||1){const sel=$('pc').value;$('pc').innerHTML=S.C.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');if(sel)$('pc').value=sel}
+ $('dashx').innerHTML=adminDashHtml();
  $('statbox').innerHTML=statsHtml();
  $('pt').textContent=S.edit?'Edit product':'Add product';
  $('stlist').innerHTML=S.stock.map(x=>`<div class="row"><span>${esc(x.name||x.product_id)}${x.plan?' ('+esc(x.plan)+')':''}</span><span class="tag">${x.available} left of ${x.total}</span></div>`).join('')||'<p class="mu">No stock added yet.</p>';
