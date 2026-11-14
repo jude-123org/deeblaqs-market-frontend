@@ -303,7 +303,26 @@ body.in .hero{display:none}
   <div class="panel"><b>Deposit requests</b> <button class="s sm" id="dtog" onclick="toggDep()">Show all</button><div id="dlist"></div><button id="dmore" class="s hid" onclick="loadAD(true)">Load more</button></div>
   <div class="panel"><b>Orders</b> <button class="s sm" id="otog" onclick="toggOrd()">Show all</button><div id="olist"></div><button id="omore" class="s hid" onclick="loadAO(true)">Load more</button></div>
   <div class="panel"><b>👥 Customers (<span id="ctotal">0</span>)</b><input id="cq" placeholder="🔍 Search by name, email or phone" oninput="custSearch(this.value)"><div id="custlist"></div><button id="cmore" class="s hid" onclick="loadCust(true)">Load more</button></div>
-  <div class="panel"><b>📦 Auto-delivery stock</b><p class="mu">Add one login per line. When a customer buys, the next unused line is delivered to them automatically. Products with no stock are delivered by hand.</p><p>Adding stock for: <b id="stfor">tap 📦 Stock on a product above</b></p><input id="stplan" placeholder="Plan name (only if the product has plans, e.g. 1 month)"><textarea id="sd" rows="4" placeholder="email | password (one item per line)"></textarea><button onclick="addStock()">Add stock</button><div id="stlist"></div></div>
+  <div class="panel"><b>📦 Auto-delivery stock</b>
+   <p class="mu">Each login you add is delivered automatically, one per customer. Products with no stock are delivered by hand.</p>
+   <p>Adding stock for: <b id="stfor">tap 📦 Stock on a product above</b></p>
+   <input id="stplan" placeholder="Plan name (only if the product has plans, e.g. 1 month)">
+   <div style="display:flex;gap:8px;margin:8px 0">
+    <button id="stm1" style="flex:1" onclick="stMode('one')">➕ Single login</button>
+    <button id="stm2" class="s" style="flex:1" onclick="stMode('bulk')">📋 Bulk paste</button>
+   </div>
+   <div id="st-one">
+    <input id="s1a" placeholder="Login (email / username / number)">
+    <input id="s1b" placeholder="Password">
+    <input id="s1c" placeholder="Extra info (optional, e.g. recovery email, 2FA)">
+    <button onclick="addStock1()">Add 1 login</button>
+   </div>
+   <div id="st-bulk" class="hid">
+    <textarea id="sd" rows="8" oninput="stPrev()" placeholder="Paste your whole note here. I will split it into separate logins for you.&#10;&#10;Works with:&#10;• one login per line&#10;• logins separated by a blank line&#10;• numbered lists (1. 2. 3.)"></textarea>
+    <p class="mu" id="stprev"></p>
+    <button onclick="addStock()">Add all logins</button>
+   </div>
+   <div id="stlist"></div></div>
   <div class="panel"><b>Customer feedback</b><p class="mu">Only add real feedback that your customers gave you.</p><input id="rn" placeholder="Customer name"><input id="rm" placeholder="What the customer said"><select id="rr"><option>5</option><option>4</option><option>3</option></select><button onclick="addR()">Add feedback</button><div id="rlist"></div></div>
   <button class="s" onclick="show('shop')">← Back to store</button></section>
 </main>
@@ -607,7 +626,7 @@ function checkout(){if(!S.me){toast('Please log in to pay from your wallet');ret
 function deposit(){go(async()=>{await api('/api/deposits','POST',{amount:$('da').value,reference:$('dr').value});await loadPrivate()},'Deposit submitted')}
 function clrP(){S.edit=null;['pn','pp','pi','pd','pl','pq','pcr'].forEach(i=>$(i).value='');render()}
 function saveP(){const plans=$('pl').value.split('\n').map(l=>l.split('|')).map(a=>({label:(a[0]||'').trim(),price:Number((a[1]||'').replace(/[^0-9.]/g,''))})).filter(x=>x.label&&x.price>=0);
- const creds=$('pcr').value.trim();
+ const creds=parseCreds($('pcr').value).join('\n');
  const d={name:$('pn').value,price:plans.length?Math.min(...plans.map(x=>x.price)):$('pp').value,image_url:$('pi').value,category_id:$('pc').value||null,description:$('pd').value,plans,quantity:creds&&!plans.length?'':$('pq').value};
  go(async()=>{let id=S.edit,msg='Saved';
   if(S.edit)await api('/api/admin/products/'+S.edit,'PUT',d);else{const r=await api('/api/admin/products','POST',d);id=r.product&&r.product.id}
@@ -620,7 +639,34 @@ function addC(){const n=$('cn').value.trim();if(n)go(async()=>{await api('/api/a
 function delC(id){if(confirm('Delete category?'))go(async()=>{await api('/api/admin/categories/'+id,'DELETE');await done()})}
 function dep2(id,a){go(async()=>{await api(`/api/admin/deposits/${id}/${a}`,'POST');await Promise.all([loadPrivate(),loadMe()])})}
 function stockFor(id){S.stockFor=String(id);const p=S.AP.find(x=>String(x.id)===String(id));$('stfor').textContent=p?p.name:id;$('stfor').scrollIntoView({behavior:'smooth'})}
-function addStock(){if(!S.stockFor)return toast('Tap 📦 Stock on a product first');go(async()=>{await api('/api/admin/stock','POST',{product_id:S.stockFor,plan:$('stplan').value.trim(),lines:$('sd').value});$('sd').value='';await loadPrivate()},'Stock added')}
+/* Smart splitter: turns a pasted note into separate logins */
+function parseCreds(t){
+ t=String(t||'').replace(/\r/g,'').trim();if(!t)return [];
+ const clean=l=>l.trim().replace(/^(?:\d+\s*[\.\)\-:]\s+|[-•*]\s+)/,'');
+ const blocks=t.split(/\n\s*\n+/).map(b=>b.split('\n').map(clean).filter(Boolean)).filter(b=>b.length);
+ let items;
+ if(blocks.length>1&&blocks.some(b=>b.length>1))items=blocks.map(b=>b.join(' | '));
+ else items=t.split('\n').map(clean).filter(Boolean);
+ return items.filter((x,i)=>items.indexOf(x)===i); /* removes exact duplicates */
+}
+function stMode(m){
+ $('st-one').classList.toggle('hid',m!=='one');$('st-bulk').classList.toggle('hid',m!=='bulk');
+ $('stm1').classList.toggle('s',m!=='one');$('stm2').classList.toggle('s',m!=='bulk');
+ if(m==='bulk')stPrev()}
+function stPrev(){
+ const a=parseCreds($('sd').value);
+ $('stprev').innerHTML=a.length?'✅ Found <b>'+a.length+'</b> login'+(a.length===1?'':'s')+'. Preview:<br>'+a.slice(0,3).map(x=>'• '+esc(x)).join('<br>')+(a.length>3?'<br>…and '+(a.length-3)+' more':''):'Nothing detected yet.'}
+function addStock1(){
+ if(!S.stockFor)return toast('Tap 📦 Stock on a product first');
+ const a=$('s1a').value.trim(),b=$('s1b').value.trim(),c=$('s1c').value.trim();
+ if(!a)return toast('Enter the login');
+ const line=[a,b,c].filter(Boolean).join(' | ');
+ go(async()=>{await api('/api/admin/stock','POST',{product_id:S.stockFor,plan:$('stplan').value.trim(),lines:line});['s1a','s1b','s1c'].forEach(i=>$(i).value='');await loadPrivate()},'1 login added')}
+function addStock(){
+ if(!S.stockFor)return toast('Tap 📦 Stock on a product first');
+ const a=parseCreds($('sd').value);
+ if(!a.length)return toast('Paste your logins first');
+ go(async()=>{await api('/api/admin/stock','POST',{product_id:S.stockFor,plan:$('stplan').value.trim(),lines:a.join('\n')});$('sd').value='';stPrev();await loadPrivate()},a.length+' login'+(a.length===1?'':'s')+' added')}
 function deliv(id){const o=S.aord.find(x=>String(x.id)===String(id));const t=(S.dl[id]!==undefined?S.dl[id]:((o&&o.delivery)||'')).trim();if(!t&&!confirm('Deliver without any details?'))return;go(async()=>{await api(`/api/admin/orders/${id}/deliver`,'PUT',{delivery:t});delete S.dl[id];await loadPrivate()},'Delivered')}
 function copyCr(id){const e=$('cr-'+id);try{navigator.clipboard.writeText(e.textContent).then(()=>toast('Copied')).catch(()=>toast('Could not copy. Hold the text to copy it.'))}catch(x){toast('Could not copy. Hold the text to copy it.')}}
 /* Welcome pop-up: shown after a customer creates an account */
