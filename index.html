@@ -57,6 +57,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .promo button{background:#fff;color:var(--ac);border-radius:99px;padding:12px 20px}
 .eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--ac);margin:30px 0 0}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.why .panel{margin:0}.why .ic{font-size:26px;display:block;margin-bottom:6px}
+/* ===== Home page redesign: categories + how it works ===== */
+.svcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
+.svc{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.svc .si{font-size:32px;line-height:1.1}
+.svc b{font-size:18px;margin-top:4px}
+.svc p{margin:0 0 10px;color:var(--mu);font-size:14px;flex:1}
+.svc button{align-self:flex-start;border-radius:99px;padding:10px 18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:8px}
+.step b{display:block;font-size:16px;margin-bottom:4px}
+.step p{margin:0;color:var(--mu);font-size:14px}
+body.in .howto{display:none}
 .marq{overflow:hidden}
 .track{display:flex;gap:12px;width:max-content;animation:dbmscroll var(--d,40s) linear infinite}
 .marq:hover .track{animation-play-state:paused}
@@ -176,7 +189,6 @@ body.in .hero{display:none}
 <div class="panel mtop"><button class="s" id="lb" onclick="closeMenu();authBtn()">Login</button><button id="sb" onclick="closeMenu();mode('signup');show('auth')">Sign Up</button></div>
 <button class="mrow" onclick="nav('home')"><span class="i">🏠</span>Home</button>
 <button class="mrow" onclick="nav('market')"><span class="i">🛍️</span>Marketplace</button>
-<button class="mrow" onclick="nav('numbers')"><span class="i">📱</span>Phone Numbers</button>
 <button class="mrow" onclick="nav('social')"><span class="i">🚀</span>Social Boost</button>
 <button class="mrow" onclick="nav('tools')"><span class="i">🛠️</span>Tools &amp; Subscriptions</button>
 <button class="mrow" onclick="nav('orders')"><span class="i">📦</span>My Purchases</button>
@@ -186,17 +198,27 @@ body.in .hero{display:none}
 <button class="mrow hid" id="admb" onclick="nav('admin')"><span class="i">⚙️</span>Admin</button>
 </div>
 <div class="hero"><span class="badge">🔥 DIGITAL ACCOUNTS MARKETPLACE</span>
-<h1>Premium Digital Accounts <span class="red">&amp; Services</span></h1>
-<p>Browse verified digital accounts, ready-made channels and marketing services in one fast, secure marketplace. Compare options and order in a few clicks.</p>
-<div class="hb"><button class="red-btn" onclick="browse()">🛍️ Browse Marketplace →</button>
-<button class="btn-o" onclick="goCat('number')">📱 Buy Numbers →</button></div>
+<h1>Buy digital accounts <span class="red">&amp; grow your socials</span></h1>
+<p>Pay in naira, get your login details fast, and get help 24/7. Create a free account to see our products and prices.</p>
+<div class="hb"><button class="red-btn" onclick="mode('signup');show('auth')">✨ Create free account →</button>
+<button class="btn-o" onclick="mode('login');show('auth')">🔑 I already have an account</button></div>
 <div class="trust"><span>🛡️ Verified Accounts</span><span>⚡ Fast Delivery</span><span>💬 24/7 Support</span></div></div>
 <main>
  <section id="v-shop">
-  <div class="promos">
-   <div class="promo"><span class="pt">VERIFICATION · PHONE NUMBERS</span><h3>Buy Phone Numbers</h3><p>Get virtual numbers for account verification. See what is available and order in a few clicks.</p><button onclick="goCat('number')">📱 Explore Numbers →</button></div>
-   <div class="promo"><span class="pt">GROWTH · SOCIAL SERVICES</span><h3>Social Media Boost</h3><p>Grow your pages with followers, likes and views from our social services.</p><button onclick="goCat('social')">🚀 Explore Services →</button></div>
-   <div class="promo"><span class="pt">SUBSCRIPTIONS · RECHARGE</span><h3>Tools &amp; Subscriptions</h3><p>VPN, Netflix and other subscriptions, recharged for you. Every tool comes with a clear description of what it does.</p><button onclick="goCat('tool')">🛠️ Explore Tools →</button></div>
+  <div class="eyebrow">WHAT YOU CAN BUY</div><h2 style="margin-top:6px">Choose a category</h2>
+  <div class="svcs">
+   <div class="svc"><span class="si">🛍️</span><b>Digital Accounts</b><p>Verified, ready-to-use accounts. Browse everything we have in stock.</p><button onclick="browse()">Browse accounts →</button></div>
+   <div class="svc"><span class="si">🚀</span><b>Social Media Boost</b><p>Grow your pages with followers, likes and views.</p><button onclick="goCat('social')">See services →</button></div>
+   <div class="svc"><span class="si">🛠️</span><b>Tools &amp; Subscriptions</b><p>VPN, Netflix and other subscriptions, recharged for you.</p><button onclick="goCat('tool')">See tools →</button></div>
+  </div>
+  <div class="howto">
+   <div class="eyebrow">HOW IT WORKS</div><h2 style="margin-top:6px">Get started in 4 easy steps</h2>
+   <div class="steps">
+    <div class="step"><span class="n">1</span><b>Create an account</b><p>Sign up free with your email. It takes less than a minute.</p></div>
+    <div class="step"><span class="n">2</span><b>Add money to your wallet</b><p>Send a transfer in naira and upload your receipt. We confirm it and credit your wallet.</p></div>
+    <div class="step"><span class="n">3</span><b>Pick what you need</b><p>Choose an account, boost or subscription, then tap Buy now.</p></div>
+    <div class="step"><span class="n">4</span><b>Get your details</b><p>Your login details appear in My Purchases, with a Copy button.</p></div>
+   </div>
   </div>
   <div id="gate" class="panel"><b>🔐 Members only</b><p>Create a free account or log in to see our products, categories and prices.</p><button onclick="mode('signup');show('auth')">✨ Create account</button> <button class="s" onclick="mode('login');show('auth')">🔑 Login</button></div>
   <div id="catalog" class="hid">
@@ -329,7 +351,7 @@ body.in .hero{display:none}
 <footer><div class="online"><i></i>Marketplace Online</div>
 <div class="fcols">
  <div><h4>EXPLORE</h4><a href="#" onclick="nav('home');return false">Home</a><a href="#" onclick="nav('market');return false">Marketplace</a><a href="#" onclick="nav('wallet');return false">Wallet</a><a href="#" onclick="nav('faq');return false">FAQ</a><a href="#" onclick="nav('contact');return false">Contact</a></div>
- <div><h4>SERVICES</h4><a href="#" onclick="nav('market');return false">Digital Accounts</a><a href="#" onclick="nav('numbers');return false">Buy Numbers</a><a href="#" onclick="nav('social');return false">Social Boost</a><a href="#" onclick="nav('tools');return false">Tools</a></div>
+ <div><h4>SERVICES</h4><a href="#" onclick="nav('market');return false">Digital Accounts</a><a href="#" onclick="nav('social');return false">Social Boost</a><a href="#" onclick="nav('tools');return false">Tools</a></div>
  <div><h4>SUPPORT</h4><a href="#" onclick="nav('support');return false">Help Center</a><a href="#" onclick="nav('faq');return false">FAQ</a><a href="#" onclick="nav('policy');return false">Refund Policy</a><a href="#" onclick="nav('terms');return false">Terms of Service</a></div>
 </div>
 <div class="feats"><div class="fline"></div>
@@ -392,7 +414,7 @@ function dashHtml(){
  <div class="why" style="grid-template-columns:repeat(2,1fr)">${stat(o.length,'Total orders')}${stat(del,'Delivered')}${stat(N(spent),'Total spent')}${stat(pend,'Pending deposits')}</div>
  ${isAdmin()?`<button class="s" style="width:100%;margin:12px 0 0" onclick="show('admin')">⚙️ Open admin dashboard</button>`:''}
  <h2>Quick actions</h2>
- <div class="two">${act('🛍️','Marketplace',"nav('market')")}${act('📱','Phone Numbers',"nav('numbers')")}${act('🚀','Social Boost',"nav('social')")}${act('🛠️','Tools &amp; Subscriptions',"nav('tools')")}${act('📦','My Purchases',"show('orders')")}${act('🎧','Support',"nav('support')")}</div>
+ <div class="two">${act('🛍️','Marketplace',"nav('market')")}${act('🚀','Social Boost',"nav('social')")}${act('🛠️','Tools &amp; Subscriptions',"nav('tools')")}${act('📦','My Purchases',"show('orders')")}${act('🎧','Support',"nav('support')")}</div>
  <h2>Recent orders</h2><div class="panel">${recent}</div>
  <h2>Recent deposits</h2><div class="panel">${lastDep}</div>`}
 async function loadReviews(){try{const j=await api('/api/reviews');S.R=j.reviews}catch(e){}render()}
@@ -421,7 +443,6 @@ function jump(id){show('shop');setTimeout(()=>{const e=$(id);if(e)e.scrollIntoVi
 function nav(x){closeMenu();
  if(x==='home'){show('shop');scrollTo(0,0)}
  else if(x==='market')browse();
- else if(x==='numbers')goCat('number');
  else if(x==='social')goCat('social');
  else if(x==='tools')goCat('tool');
  else if(x==='wallet')show('wallet');
